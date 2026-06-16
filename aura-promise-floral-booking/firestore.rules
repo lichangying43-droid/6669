@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reuseable global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // User entity validation
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().size() <= 4
+        && data.uid is string
+        && data.uid.size() <= 128
+        && data.email is string
+        && data.email.size() > 3
+        && data.email.size() <= 200;
+    }
+
+    // User document rules
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming());
+      allow delete: if false;
+    }
+
+    // Booking entity validation
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'userId', 'ordererName', 'phone', 'pickupDate', 'pickupTime',
+        'paymentCategory', 'email', 'packageName', 'price', 'status',
+        'createdAt', 'updatedAt'
+      ])
+        && data.keys().size() <= 13
+        && data.userId is string && data.userId == request.auth.uid
+        && data.ordererName is string && data.ordererName.size() >= 2 && data.ordererName.size() <= 100
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 150
+        && data.pickupDate is string && data.pickupDate.size() == 10
+        && data.pickupTime is string && data.pickupTime.size() >= 1 && data.pickupTime.size() <= 50
+        && data.paymentCategory is string && data.paymentCategory.size() >= 1 && data.paymentCategory.size() <= 50
+        && data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 100
+        && data.price is number
+        && data.status is string && (data.status == 'pending' || data.status == 'confirmed' || data.status == 'completed')
+        && data.get('notes', '') is string && data.get('notes', '').size() <= 1000;
+    }
+
+    // Booking document rules
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().price == existing().price
+        && incoming().packageName == existing().packageName
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Customer modifies their dynamic contract parameters while still pending
+          (existing().status == 'pending' && incoming().diff(existing()).affectedKeys().hasOnly(['ordererName', 'phone', 'pickupDate', 'pickupTime', 'paymentCategory', 'email', 'notes', 'updatedAt'])) ||
+          // Action 2: Customer cancels/completes (or staff adjusts status from pending to completed)
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+
+      allow delete: if isSignedIn()
+        && existing().userId == request.auth.uid
+        && existing().status == 'pending';
+    }
+  }
+}

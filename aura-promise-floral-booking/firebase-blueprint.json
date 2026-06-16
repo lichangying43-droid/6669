@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The unique user ID from Firebase Auth"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation timestamp"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Floral or wedding studio reservation contract booking details",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique booking identifier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The user ID who placed the booking"
+        },
+        "ordererName": {
+          "type": "string",
+          "description": "Full name of the booking customer"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact telephone number"
+        },
+        "pickupDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The requested pickup or service date"
+        },
+        "pickupTime": {
+          "type": "string",
+          "description": "The requested pickup or service time"
+        },
+        "paymentCategory": {
+          "type": "string",
+          "description": "The chosen payment category (e.g., Credit Card, Bank Transfer, Deposit, Line Pay)"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Notification and contact email"
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Name of the booking product, package, or floral arrangement"
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the booking"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed"],
+          "description": "Current status of the reservation"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes or customized additions for the bridal or photography package contract"
+        }
+      },
+      "required": [
+        "userId",
+        "ordererName",
+        "phone",
+        "pickupDate",
+        "pickupTime",
+        "paymentCategory",
+        "email",
+        "packageName",
+        "price",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "User profile records locked to the authenticated user ID"
+    },
+    "bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/Booking"
+      },
+      "description": "Booking reservation contracts"
+    }
+  }
+}

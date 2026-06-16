@@ -1,0 +1,6 @@
+{
+  "name": "Aura Promise Floral Booking",
+  "description": "Elegant studio offering bespoke bridal styling, fine art photography, and luxury venue design bookings with secured digital backups and flexible contract parameters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

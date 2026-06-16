@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Custom romantic rose/blush palette aligned with Natural Tones */
+  --color-romantic-50: #FFF9FA;
+  --color-romantic-100: #FCE4EC;
+  --color-romantic-200: #F8BBD0;
+  --color-romantic-300: #E8A0BF;
+  --color-romantic-400: #D88DAE;
+  --color-romantic-500: #8D6E63;
+  --color-romantic-600: #5D4037;
+  --color-romantic-gold: #D4AF37;
+
+  /* Custom overrides for default colors to match Natural Tones spec perfectly */
+  --color-slate-50: #FFFBFB;
+  --color-slate-100: #FCE4EC;
+  --color-slate-200: #F8BBD0;
+  --color-slate-300: #E5D5D0;
+  --color-slate-400: #BCAAA4;
+  --color-slate-500: #A88F86;
+  --color-slate-600: #8D6E63;
+  --color-slate-700: #745247;
+  --color-slate-800: #5D4037;
+  --color-slate-900: #3E2723;
+
+  --color-rose-50: #FFF9FA;
+  --color-rose-100: #FCE4EC;
+  --color-rose-200: #F8BBD0;
+  --color-rose-300: #F5A5C0;
+  --color-rose-450: #E8A0BF;
+  --color-rose-500: #E8A0BF;
+  --color-rose-600: #D88DAE;
+  --color-rose-700: #C27D9B;
+  --color-rose-900: #3E2723;
+
+  --color-pink-50: #FFF9FA;
+  --color-pink-100: #FCE4EC;
+  --color-pink-200: #F8BBD0;
+  --color-pink-300: #F5A5C0;
+  --color-pink-400: #E8A0BF;
+  --color-pink-500: #D88DAE;
+  --color-pink-600: #C27D9B;
+  --color-pink-900: #3E2723;
+  --color-pink-950: #2D1B18;
+}
+
+/* Base romantic animations and scrolls */
+@layer base {
+  body {
+    @apply bg-[var(--color-romantic-50)] text-slate-800 antialiased;
+    font-family: var(--font-sans);
+  }
+}
+
+.romantic-font-serif {
+  font-family: var(--font-serif);
+}
+
+.romantic-gradient-pink {
+  background: linear-gradient(135deg, #FFFBFB 0%, #FFF9FA 100%);
+}
+
+.romantic-card-shadow {
+  box-shadow: 0 10px 30px -10px rgba(93, 64, 55, 0.08);
+}
+
+
